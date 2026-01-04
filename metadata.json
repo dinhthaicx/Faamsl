@@ -1,0 +1,7 @@
+{
+  "name": "2 of FAAM SOLAR ERP - Production Ready 2",
+  "description": "Hệ thống quản lý Solar chuyên nghiệp chạy trên tên miền riêng với Backend PHP.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
