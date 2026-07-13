@@ -1,196 +1,125 @@
+// ===================================================================
+// EduExam AI - Định nghĩa dữ liệu (Data Model)
+// Nền tảng tạo đề thi, tổ chức thi và chấm bài bằng AI
+// ===================================================================
 
-export interface Category {
-  id: string;
-  name: string;
-  description: string;
-}
+export type Role = 'teacher' | 'student';
 
-export interface MasterStage {
-  id: string;
-  name: string;
-  description?: string;
-  order: number;
-}
+export type Subject = 'math' | 'vietnamese' | 'english';
 
-export interface Device {
-  id: string;
-  categoryId: string;
-  name: string;
-  image: string;
-  description: string;
-  purchasePrice: number;
-  sellingPrice: number;
-  stock: number;
-  note: string;
-  sku: string;
-}
+// Kỹ năng dành riêng cho môn Tiếng Anh
+export type EnglishSkill = 'listening' | 'speaking' | 'reading' | 'writing';
 
-export interface Permissions {
-  canViewDashboard: boolean;
-  canManageCategories: boolean;
-  canManageDevices: boolean;
-  canManageCustomers: boolean;
-  canManageQuotes: boolean;
-  canManageSettings: boolean;
-  canManageStaff: boolean;
-  canManageProjects: boolean;
-  canManageMasterStages: boolean;
-  canManageTechnicalProgress: boolean;
-  canManageFinancialProgress: boolean;
-}
+export type QuestionType =
+  | 'multiple_choice' // Trắc nghiệm 1 đáp án
+  | 'true_false'      // Đúng / Sai
+  | 'short_answer'    // Trả lời ngắn (tự luận ngắn)
+  | 'essay'           // Tự luận / Viết đoạn văn
+  | 'listening'       // Nghe (đề có audioScript đọc bằng giọng nói)
+  | 'speaking';       // Nói (học sinh ghi âm / trả lời)
 
-export interface Staff {
+export interface User {
   id: string;
   name: string;
   username: string;
-  password?: string;
-  avatar?: string;
-  role: 'Admin' | 'Nhân viên';
-  email: string;
-  phone?: string;
-  permissions: Permissions;
-}
-
-export interface Customer {
-  id: string;
-  name: string;
-  phone: string;
-  address: string;
+  password: string;
+  role: Role;
   email?: string;
-  note?: string;
+  classId?: string;     // Áp dụng cho học sinh: lớp đang theo học
   createdAt: string;
 }
 
-export interface Attachment {
+export interface Classroom {
   id: string;
-  name: string;
-  url: string;
-  type: string;
-  uploadedAt: string;
-  size?: number;
-}
-
-export interface ProjectStage {
-  id: string;
-  name: string;
-  staffIds: string[];
-  status: 'pending' | 'in_progress' | 'completed';
-  isCompleted: boolean;
-  completedAt?: string;
-  attachments?: Attachment[];
-}
-
-export interface ProjectComment {
-  id: string;
-  staffId: string;
-  staffName: string;
-  content: string;
-  timestamp: string;
-}
-
-export interface PaymentStage {
-  id: string;
-  name: string;
-  amount: number;
-  isPaid: boolean;
-  paidAt?: string;
-  attachments?: Attachment[];
-}
-
-export interface AssignedDevice {
-  deviceId: string;
-  quantity: number;
-}
-
-export interface WarrantyItem {
-  id: string;
-  name: string;
-  durationMonths: number;
-  startDate?: string;
-  note?: string;
-}
-
-export interface Project {
-  id: string;
-  name: string;
-  customerId: string;
-  customerName: string;
-  customerPhone?: string;
-  customerAddress?: string;
-  surveyNotes?: string;
-  totalValue: number;
+  name: string;          // VD: "Lớp 9A1"
+  teacherId: string;
+  description?: string;
+  joinCode: string;      // Mã lớp để học sinh tham gia
   createdAt: string;
-  deadline: string;
-  stages: ProjectStage[];
-  payments: PaymentStage[];
-  assignedDevices?: AssignedDevice[];
-  comments?: ProjectComment[];
-  status: 'Planning' | 'Construction' | 'Testing' | 'Completed' | 'Delayed';
-  handoverDate?: string;
-  warrantyMonths?: number;
-  warrantyItems?: WarrantyItem[]; // Danh sách các hạng mục bảo hành chi tiết
-  quotationId?: string;
 }
 
-export interface QuoteItem {
-  deviceId: string;
-  quantity: number;
-  unitPrice: number;
-  total: number;
-}
-
-export interface Quotation {
+export interface Question {
   id: string;
-  customerName: string;
-  customerPhone: string;
-  customerAddress: string;
-  items: QuoteItem[];
-  includeVat: boolean;
-  vatRate: number;
-  date: string;
-  expiryDate: string;
-  subTotal: number;
-  vatAmount: number;
-  grandTotal: number;
-  status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected';
-  createdById: string;
+  type: QuestionType;
+  prompt: string;            // Nội dung câu hỏi
+  options?: string[];        // Các phương án (trắc nghiệm)
+  correctAnswer?: string;    // Đáp án đúng (dùng để chấm tự động)
+  points: number;            // Điểm của câu
+  audioScript?: string;      // Văn bản để đọc thành tiếng (môn Nghe)
+  passage?: string;          // Đoạn văn / ngữ liệu đọc hiểu
+  explanation?: string;      // Giải thích đáp án
+  sampleAnswer?: string;     // Đáp án mẫu (tự luận / viết / nói) - dùng để AI chấm
 }
 
-export interface CompanyInfo {
-  name: string;
-  address: string;
-  hotline: string;
-  email: string;
-  website: string;
-  representativeName: string;
-  representativeRole: string;
-  logo: string;
-}
-
-export interface QuotationSettings {
+export interface Exam {
+  id: string;
   title: string;
-  defaultVatRate: number;
-  footerNotes: string;
-  bankInfo: string;
-  // Visual & Colors
-  primaryColor: string;
-  accentColor: string;
-  headerTextColor: string;
-  tableHeaderBgColor: string;
-  tableHeaderTextColor: string;
-  // Typography
-  fontFamily: string;
-  titleFontSize: number;
-  contentFontSize: number;
-  tableFontSize: number;
-  footerFontSize: number;
-  signatureFontSize: number;
-  nationalMottoFontSize: number;
-  // Labels
-  signatureLeftTitle: string;
-  signatureRightTitle: string;
-  showQrCode: boolean;
-  showBankInfo: boolean;
+  subject: Subject;
+  skill?: EnglishSkill;       // Chỉ áp dụng môn Tiếng Anh
+  grade?: string;             // Khối lớp, VD: "Lớp 9"
+  description?: string;
+  durationMinutes: number;
+  questions: Question[];
+  teacherId: string;
+  createdAt: string;
 }
 
-export type ViewType = 'dashboard' | 'categories' | 'devices' | 'master-stages' | 'quotes' | 'projects' | 'staff' | 'settings' | 'customers' | 'profile' | 'warranty';
+export interface Assignment {
+  id: string;
+  examId: string;
+  classId: string;
+  assignedAt: string;
+  dueDate?: string;
+  title?: string;             // Tên hiển thị (cache từ đề thi)
+}
+
+export interface Answer {
+  questionId: string;
+  response: string;           // Đáp án học sinh chọn / nhập
+  awardedPoints?: number;     // Điểm đạt được sau chấm
+  aiFeedback?: string;        // Nhận xét của AI
+  isCorrect?: boolean;        // Đúng/sai (câu chấm tự động)
+}
+
+export interface Submission {
+  id: string;
+  examId: string;
+  assignmentId?: string;
+  classId?: string;
+  studentId: string;
+  studentName?: string;
+  answers: Answer[];
+  score: number;              // Tổng điểm đạt được
+  maxScore: number;           // Tổng điểm tối đa
+  status: 'in_progress' | 'submitted' | 'graded';
+  startedAt: string;
+  submittedAt?: string;
+  aiOverallFeedback?: string; // Nhận xét tổng quan của AI
+}
+
+// ===================== Hằng số hiển thị =====================
+
+export const SUBJECT_LABELS: Record<Subject, string> = {
+  math: 'Toán',
+  vietnamese: 'Tiếng Việt',
+  english: 'Tiếng Anh',
+};
+
+export const SKILL_LABELS: Record<EnglishSkill, string> = {
+  listening: 'Nghe (Listening)',
+  speaking: 'Nói (Speaking)',
+  reading: 'Đọc (Reading)',
+  writing: 'Viết (Writing)',
+};
+
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  multiple_choice: 'Trắc nghiệm',
+  true_false: 'Đúng / Sai',
+  short_answer: 'Trả lời ngắn',
+  essay: 'Tự luận',
+  listening: 'Nghe hiểu',
+  speaking: 'Nói',
+};
+
+// Loại câu hỏi cần AI chấm (không có đáp án cố định)
+export const AI_GRADED_TYPES: QuestionType[] = ['essay', 'short_answer', 'speaking'];

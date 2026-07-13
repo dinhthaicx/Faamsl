@@ -1,199 +1,152 @@
-
 import React, { useState } from 'react';
-import { Sun, LogIn, UserPlus, Lock, User, Mail, ShieldCheck, Loader2 } from 'lucide-react';
-import { Staff, Permissions } from '../types';
+import { GraduationCap, LogIn, UserPlus, Lock, User, Mail, Loader2, BookOpenCheck } from 'lucide-react';
+import { User as AppUser } from '../types';
+import { uid } from '../services/database';
 
 interface Props {
-  onLogin: (staff: Staff) => void;
-  staffList: Staff[];
-  onRegisterAdmin: (staff: Staff) => void;
+  users: AppUser[];
+  onLogin: (user: AppUser) => void;
+  onRegisterTeacher: (user: AppUser) => void;
 }
 
-const AuthView: React.FC<Props> = ({ onLogin, staffList, onRegisterAdmin }) => {
-  const [isLogin, setIsLogin] = useState(true);
+const AuthView: React.FC<Props> = ({ users, onLogin, onRegisterTeacher }) => {
+  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    username: '',
-    password: '',
-    email: '',
-    confirmPassword: ''
-  });
   const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    name: '', username: '', password: '', email: '', confirm: '',
+  });
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
+    await new Promise((r) => setTimeout(r, 500));
 
-    // Mô phỏng độ trễ xử lý
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    if (isLogin) {
-      const user = staffList.find(s => s.username === formData.username && s.password === formData.password);
-      if (user) {
-        onLogin(user);
-      } else {
-        setError('Tên đăng nhập hoặc mật khẩu không chính xác!');
-      }
+    if (mode === 'login') {
+      const u = users.find(
+        (x) => x.username.toLowerCase() === form.username.toLowerCase() && x.password === form.password,
+      );
+      if (u) onLogin(u);
+      else setError('Sai tên đăng nhập hoặc mật khẩu!');
     } else {
-      if (formData.password !== formData.confirmPassword) {
-        setError('Mật khẩu xác nhận không khớp!');
-      } else if (staffList.some(s => s.username === formData.username)) {
+      if (form.password !== form.confirm) setError('Mật khẩu xác nhận không khớp!');
+      else if (users.some((x) => x.username.toLowerCase() === form.username.toLowerCase()))
         setError('Tên đăng nhập đã tồn tại!');
-      } else {
-        const newAdmin: Staff = {
-          id: 's-' + Math.random().toString(36).substr(2, 5),
-          name: formData.name,
-          username: formData.username,
-          password: formData.password,
-          email: formData.email,
-          role: 'Admin',
-          // Fixed: Added missing technical and financial progress permissions
-          permissions: {
-            canViewDashboard: true, canManageCategories: true, canManageDevices: true,
-            canManageCustomers: true, canManageQuotes: true, canManageSettings: true,
-            canManageStaff: true, canManageProjects: true, canManageMasterStages: true,
-            canManageTechnicalProgress: true, canManageFinancialProgress: true
-          }
-        };
-        onRegisterAdmin(newAdmin);
-        setIsLogin(true);
-        alert('Đăng ký tài khoản Quản trị thành công! Vui lòng đăng nhập.');
+      else {
+        onRegisterTeacher({
+          id: uid('u-'),
+          name: form.name,
+          username: form.username,
+          password: form.password,
+          email: form.email,
+          role: 'teacher',
+          createdAt: new Date().toISOString(),
+        });
+        setMode('login');
+        setError('');
+        alert('Đăng ký giáo viên thành công! Vui lòng đăng nhập.');
       }
     }
     setLoading(false);
   };
 
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-amber-500/10 blur-[120px] rounded-full"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-500/10 blur-[120px] rounded-full"></div>
+  const ic = 'absolute left-4 top-1/2 -translate-y-1/2 text-slate-400';
+  const inp =
+    'w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:border-indigo-500 focus:bg-white text-slate-800 font-medium text-sm transition-all';
 
-      <div className="w-full max-w-md p-8 relative z-10 animate-in fade-in zoom-in duration-500">
-        <div className="text-center mb-10">
-          <div className="w-20 h-20 bg-amber-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-amber-500/20">
-            <Sun className="text-white fill-white" size={40} />
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-emerald-50 relative overflow-hidden px-4">
+      <div className="absolute top-[-10%] left-[-5%] w-[35%] h-[35%] bg-indigo-300/30 blur-[120px] rounded-full" />
+      <div className="absolute bottom-[-10%] right-[-5%] w-[35%] h-[35%] bg-emerald-300/30 blur-[120px] rounded-full" />
+
+      <div className="w-full max-w-md relative z-10">
+        <div className="text-center mb-8">
+          <div className="w-20 h-20 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-3xl flex items-center justify-center mx-auto mb-5 shadow-2xl shadow-indigo-500/30">
+            <GraduationCap className="text-white" size={42} />
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tighter uppercase mb-2">FAAM SOLAR ERP</h1>
-          <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Hệ thống quản lý năng lượng sạch</p>
+          <h1 className="text-3xl font-black text-slate-800 tracking-tight mb-1">EduExam AI</h1>
+          <p className="text-slate-500 text-sm font-semibold">
+            Tạo đề thi · Tổ chức thi · Chấm bài bằng AI
+          </p>
         </div>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 shadow-2xl">
-          <div className="flex bg-slate-900/50 p-1.5 rounded-2xl mb-8">
-            <button 
-              onClick={() => setIsLogin(true)} 
-              className={`flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${isLogin ? 'bg-amber-500 text-white shadow-lg' : 'text-slate-400'}`}
+        <div className="bg-white border border-slate-100 rounded-[2rem] p-8 shadow-xl shadow-slate-200/60">
+          <div className="flex bg-slate-100 p-1.5 rounded-2xl mb-7">
+            <button
+              onClick={() => { setMode('login'); setError(''); }}
+              className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wide transition-all ${
+                mode === 'login' ? 'bg-white text-indigo-600 shadow' : 'text-slate-400'
+              }`}
             >
               Đăng nhập
             </button>
-            <button 
-              onClick={() => setIsLogin(false)} 
-              className={`flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${!isLogin ? 'bg-amber-500 text-white shadow-lg' : 'text-slate-400'}`}
+            <button
+              onClick={() => { setMode('register'); setError(''); }}
+              className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wide transition-all ${
+                mode === 'register' ? 'bg-white text-indigo-600 shadow' : 'text-slate-400'
+              }`}
             >
-              Đăng ký Admin
+              Đăng ký Giáo viên
             </button>
           </div>
 
-          <form onSubmit={handleAuth} className="space-y-5">
-            {!isLogin && (
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Họ và tên</label>
+          <form onSubmit={submit} className="space-y-4">
+            {mode === 'register' && (
+              <>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-                  <input 
-                    required type="text" 
-                    value={formData.name}
-                    onChange={e => setFormData({...formData, name: e.target.value})}
-                    placeholder="VD: Nguyễn Văn A" 
-                    className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-amber-500 text-white font-bold transition-all text-sm" 
-                  />
+                  <User className={ic} size={18} />
+                  <input required placeholder="Họ và tên" className={inp}
+                    value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 </div>
-              </div>
-            )}
-
-            {!isLogin && (
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Email</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-                  <input 
-                    required type="email" 
-                    value={formData.email}
-                    onChange={e => setFormData({...formData, email: e.target.value})}
-                    placeholder="admin@faamsolar.vn" 
-                    className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-amber-500 text-white font-bold transition-all text-sm" 
-                  />
+                  <Mail className={ic} size={18} />
+                  <input required type="email" placeholder="Email" className={inp}
+                    value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 </div>
-              </div>
+              </>
             )}
-
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Tên đăng nhập</label>
-              <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-                <input 
-                  required type="text" 
-                  value={formData.username}
-                  onChange={e => setFormData({...formData, username: e.target.value})}
-                  placeholder="Username" 
-                  className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-amber-500 text-white font-bold transition-all text-sm" 
-                />
-              </div>
+            <div className="relative">
+              <User className={ic} size={18} />
+              <input required placeholder="Tên đăng nhập" className={inp}
+                value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
             </div>
-
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Mật khẩu</label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-                <input 
-                  required type="password" 
-                  value={formData.password}
-                  onChange={e => setFormData({...formData, password: e.target.value})}
-                  placeholder="••••••••" 
-                  className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-amber-500 text-white font-bold transition-all text-sm" 
-                />
-              </div>
+            <div className="relative">
+              <Lock className={ic} size={18} />
+              <input required type="password" placeholder="Mật khẩu" className={inp}
+                value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
             </div>
-
-            {!isLogin && (
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Xác nhận mật khẩu</label>
-                <div className="relative">
-                  <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-                  <input 
-                    required type="password" 
-                    value={formData.confirmPassword}
-                    onChange={e => setFormData({...formData, confirmPassword: e.target.value})}
-                    placeholder="••••••••" 
-                    className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-amber-500 text-white font-bold transition-all text-sm" 
-                  />
-                </div>
+            {mode === 'register' && (
+              <div className="relative">
+                <Lock className={ic} size={18} />
+                <input required type="password" placeholder="Xác nhận mật khẩu" className={inp}
+                  value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
               </div>
             )}
 
-            {error && <p className="text-rose-500 text-[11px] font-bold text-center px-4 animate-bounce">{error}</p>}
+            {error && <p className="text-rose-500 text-xs font-bold text-center">{error}</p>}
 
-            <button 
-              type="submit" 
-              disabled={loading}
-              className="w-full py-5 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-black text-xs uppercase tracking-[0.3em] shadow-xl shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center space-x-3"
-            >
-              {loading ? (
-                <Loader2 className="animate-spin" size={20} />
-              ) : (
+            <button type="submit" disabled={loading}
+              className="w-full py-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-90 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-indigo-500/25 transition-all active:scale-95 flex items-center justify-center gap-2.5">
+              {loading ? <Loader2 className="animate-spin" size={20} /> : (
                 <>
-                  {isLogin ? <LogIn size={20} /> : <UserPlus size={20} />}
-                  <span>{isLogin ? 'Đăng nhập ngay' : 'Tạo tài khoản Admin'}</span>
+                  {mode === 'login' ? <LogIn size={18} /> : <UserPlus size={18} />}
+                  <span>{mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</span>
                 </>
               )}
             </button>
           </form>
+
+          <div className="mt-6 pt-5 border-t border-slate-100 flex items-start gap-2.5 text-slate-400">
+            <BookOpenCheck size={16} className="mt-0.5 shrink-0" />
+            <p className="text-[11px] leading-relaxed">
+              Giáo viên tự đăng ký tài khoản. Học sinh đăng nhập bằng tài khoản do giáo viên tạo trong lớp.
+            </p>
+          </div>
         </div>
 
-        <p className="text-center text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-8">
-          © 2025 FAAM SOLAR ENERGY SOLUTIONS
+        <p className="text-center text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-7">
+          © 2026 EduExam AI · Nền tảng thi trực tuyến
         </p>
       </div>
     </div>

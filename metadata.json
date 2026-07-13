@@ -1,7 +1,7 @@
 {
-  "name": "2 of FAAM SOLAR ERP - Production Ready 2",
-  "description": "Hệ thống quản lý Solar chuyên nghiệp chạy trên tên miền riêng với Backend PHP.",
+  "name": "EduExam AI - Nền tảng thi & chấm bài bằng AI",
+  "description": "Tạo đề thi, tổ chức cuộc thi, làm bài kiểm tra và chấm bài bằng AI cho giáo viên và học sinh. Hỗ trợ Toán, Tiếng Việt, Tiếng Anh (Nghe - Nói - Đọc - Viết).",
   "requestFramePermissions": [
-    "camera"
+    "microphone"
   ]
 }
